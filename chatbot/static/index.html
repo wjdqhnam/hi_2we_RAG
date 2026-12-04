@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>치아보험 상담</title>
+<style>
+  :root {
+    --desk: #E6ECEF; --paper: #FCFDFD; --ink: #1B2A35; --muted: #5C6E7C; --rule: #CFD8DE;
+    --teal: #0D746C; --teal-soft: #DDEFEC; --marker: #FFEB8A;
+    --ok: #1E7346; --warn: #9A5800; --bad: #A8261D;
+    --sans: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+    --serif: "Noto Serif KR", "Nanum Myeongjo", "AppleMyungjo", "Batang", serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { margin: 0; font: 15px/1.6 var(--sans); color: var(--ink); background: var(--desk); display: flex; flex-direction: column; }
+  button, select, textarea { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+
+  .top { display: flex; align-items: center; gap: 20px; padding: 12px 24px; background: var(--ink); color: #fff; }
+  .top h1 { font-size: 17px; font-weight: 700; margin: 0; }
+  .top .product { font-size: 13px; color: #A9BAC6; }
+  .top .spacer { flex: 1; }
+  .top label { font-size: 13px; color: #C9D5DD; display: flex; align-items: center; gap: 8px; }
+  .top select { background: #2A3B47; color: #fff; border: 1px solid #44586A; border-radius: 6px; padding: 5px 8px; }
+  .top button { background: transparent; color: #fff; border: 1px solid #5C7183; border-radius: 6px; padding: 5px 12px; cursor: pointer; }
+  .top button:hover { border-color: #fff; }
+
+  .customer { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 22px; padding: 10px 24px; background: var(--paper); border-bottom: 1px solid var(--rule); font-size: 13px; }
+  .customer[hidden] { display: none; }
+  .customer .name { font-weight: 700; font-size: 14px; }
+  .customer dt { color: var(--muted); display: inline; }
+  .customer dd { margin: 0 0 0 6px; display: inline; font-variant-numeric: tabular-nums; }
+  .customer .pair { white-space: nowrap; }
+  .rider { display: inline-block; background: var(--teal-soft); color: var(--teal); border-radius: 4px; padding: 0 7px; margin-right: 4px; font-weight: 600; }
+  .late { color: var(--bad); font-weight: 700; }
+  .fictional { color: var(--muted); margin-left: auto; }
+
+  main { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(360px, 42%); min-height: 0; }
+
+  /* 왼쪽: 고객과 챗봇의 대화 */
+  .chat { display: flex; flex-direction: column; min-height: 0; }
+  .log { flex: 1; overflow: auto; padding: 28px 32px 12px; display: flex; flex-direction: column; gap: 16px; }
+  .log > * { width: 100%; max-width: 760px; margin: 0 auto; }
+
+  .welcome h2 { font-size: 22px; margin: 24px 0 6px; }
+  .welcome p { margin: 0 0 18px; color: var(--muted); max-width: 60ch; }
+  .examples { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+  .examples button { text-align: left; background: var(--paper); border: 1px solid var(--rule); border-radius: 8px; padding: 9px 14px; cursor: pointer; }
+  .examples button:hover { border-color: var(--teal); color: var(--teal); }
+
+  .me { text-align: right; }
+  .me span { display: inline-block; background: var(--ink); color: #fff; padding: 9px 14px; border-radius: 14px 14px 3px 14px; max-width: 80%; white-space: pre-wrap; text-align: left; }
+
+  .bot { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 10px; align-items: start; }
+  .avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--teal); color: #fff; font-size: 12px; font-weight: 700; display: grid; place-items: center; }
+  .bubble { background: var(--paper); border: 1px solid var(--rule); border-radius: 3px 14px 14px 14px; padding: 14px 18px 12px; max-width: 68ch; }
+  .who { font-size: 12.5px; color: var(--muted); margin-bottom: 4px; }
+  .body p { margin: 0 0 8px; }
+  .body .lead { font-size: 16px; font-weight: 600; }
+  .body .h, .gloss .h { font-weight: 700; font-size: 13px; color: var(--muted); margin: 10px 0 2px; }
+  .body ul { margin: 0 0 8px; padding-left: 18px; }
+  .cite { display: inline-block; font-size: 11.5px; font-weight: 700; color: var(--teal); background: var(--teal-soft); border: 0; border-radius: 4px; padding: 0 5px; margin: 0 1px; cursor: pointer; vertical-align: 1px; }
+  .cite:hover { background: var(--teal); color: #fff; }
+  .ask { margin-top: 10px; padding: 10px 14px; border-radius: 8px; background: #FFF4DE; font-weight: 600; }
+  .ask small { display: block; font-weight: 400; font-size: 12.5px; color: var(--warn); margin-bottom: 2px; }
+  .term { font: inherit; color: inherit; background: none; border: 0; padding: 0; border-bottom: 1.5px dotted var(--teal); cursor: help; }
+  .term:hover { color: var(--teal); }
+  .gloss { margin-top: 12px; border-top: 1px solid var(--rule); padding-top: 4px; }
+  .gloss dl { margin: 0; display: flex; flex-direction: column; gap: 6px; }
+  .gloss dl > div { padding: 6px 10px; border-radius: 6px; background: #F1F5F7; }
+  .gloss dl > div.flash { background: var(--teal-soft); }
+  .gloss dt { font-weight: 700; font-size: 13.5px; }
+  .gloss dd { margin: 0; font-size: 14px; }
+  .basis { margin-top: 10px; font-size: 12.5px; color: var(--muted); }
+  .basis summary { cursor: pointer; width: fit-content; }
+  .basis .facts { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 6px 0; font-variant-numeric: tabular-nums; }
+  .checks { border-collapse: collapse; width: 100%; margin-top: 4px; }
+  .checks td { border-top: 1px solid var(--rule); padding: 6px 8px 6px 0; vertical-align: top; color: var(--ink); }
+  .pill { white-space: nowrap; font-weight: 700; }
+  .pill.met { color: var(--ok); } .pill.unmet { color: var(--bad); } .pill.unknown { color: var(--warn); }
+  .checks .quote { color: var(--muted); font-family: var(--serif); }
+
+  .waiting { color: var(--muted); font-size: 14px; display: flex; align-items: center; gap: 10px; }
+  .waiting i { width: 14px; height: 14px; border: 2px solid var(--rule); border-top-color: var(--teal); border-radius: 50%; animation: spin .9s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .error { color: var(--bad); font-size: 14px; }
+
+  .composer { padding: 14px 32px 20px; }
+  .composer form { max-width: 760px; margin: 0 auto; display: flex; gap: 10px; background: var(--paper); border: 1px solid var(--rule); border-radius: 12px; padding: 8px 8px 8px 14px; }
+  .composer form:focus-within { border-color: var(--teal); }
+  .composer textarea { flex: 1; border: 0; resize: none; height: 48px; padding: 4px 0; background: transparent; }
+  .composer textarea:focus-visible { outline: none; }
+  .composer button { background: var(--teal); color: #fff; border: 0; border-radius: 8px; padding: 0 20px; font-weight: 700; cursor: pointer; }
+  .composer button:disabled { opacity: .45; cursor: default; }
+  .hint { max-width: 760px; margin: 6px auto 0; font-size: 12px; color: var(--muted); }
+
+  /* 오른쪽: 답변 근거 약관 — 책상 위에 펼친 약관 종이 */
+  .policy { background: #D8E0E5; overflow: auto; padding: 24px 28px; border-left: 1px solid var(--rule); }
+  .policy h2 { font-size: 14px; margin: 0 0 4px; }
+  .policy .sub { font-size: 12.5px; color: var(--muted); margin: 0 0 16px; }
+  .sheet { background: var(--paper); border-radius: 2px; box-shadow: 0 1px 0 #B9C5CD, 0 6px 14px -8px rgba(27, 42, 53, .35); padding: 18px 22px 20px; margin-bottom: 16px; position: relative; }
+  .sheet.dim { opacity: .62; }
+  .sheet.dim:hover { opacity: 1; }
+  .sheet header { display: flex; align-items: baseline; gap: 10px; border-bottom: 1px solid var(--rule); padding-bottom: 8px; margin-bottom: 10px; }
+  .sheet .sid { font-weight: 700; color: var(--teal); font-size: 13px; }
+  .sheet .where { font-size: 13px; font-weight: 600; flex: 1; }
+  .sheet .page { font-size: 12px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .sheet .text { font-family: var(--serif); font-size: 14px; line-height: 1.85; white-space: pre-wrap; word-break: keep-all; }
+  .sheet mark { background: linear-gradient(transparent 38%, var(--marker) 38%); color: inherit; padding: 0 1px; }
+  .sheet .used { position: absolute; top: -9px; right: 16px; background: var(--teal); color: #fff; font-size: 11.5px; font-weight: 700; border-radius: 4px; padding: 1px 8px; }
+  .sheet.flash { outline: 3px solid var(--teal); outline-offset: 3px; }
+  .empty { color: var(--muted); font-size: 14px; max-width: 40ch; }
+
+  @media (prefers-reduced-motion: reduce) { .waiting i { animation: none; } * { scroll-behavior: auto !important; } }
+  @media (max-width: 900px) {
+    body { height: auto; }
+    main { grid-template-columns: 1fr; }
+    .policy { border-left: 0; border-top: 1px solid var(--rule); }
+    .log, .composer { padding-left: 16px; padding-right: 16px; }
+    .top { flex-wrap: wrap; padding: 10px 16px; }
+    .top .product { display: none; }
+    .customer { padding: 10px 16px; }
+  }
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>치아보험 상담</h1>
+  <span class="product">ThePride신한우리아이 치아보험PlusⅢ(무배당, 갱신형)</span>
+  <span class="spacer"></span>
+  <label>로그인 고객(테스트) <select id="customer"><option value="">비회원</option></select></label>
+  <button id="reset" type="button">새 상담 시작</button>
+</div>
+<div class="customer" id="custbar" hidden></div>
+<main>
+  <section class="chat" aria-label="상담 대화">
+    <div class="log" id="log" aria-live="polite"></div>
+    <div class="composer">
+      <form id="f">
+        <textarea id="q" aria-label="메시지" placeholder="궁금한 점이나 상담사의 질문에 대한 답을 적어 주세요"></textarea>
+        <button id="send">보내기</button>
+      </form>
+      <p class="hint">Enter로 보내고 Shift+Enter로 줄을 바꿉니다. 답변은 약관에 있는 내용만 안내하고, 최종 지급 여부는 심사로 정해집니다.</p>
+    </div>
+  </section>
+  <aside class="policy" id="policy" aria-label="답변 근거 약관"></aside>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+const STATUS = {answered: "약관 기준 답변", partial: "조건에 따라 달라짐", need_info: "추가 정보 필요", out_of_scope: "약관 밖 질문"};
+const CHECK = {"충족": "met", "불충족": "unmet", "확인필요": "unknown"};
+const EXAMPLES = ["아이가 크라운 치료를 받으면 보험금이 나오나요?", "임플란트는 가입하고 언제부터 보장돼요?", "보험금 청구하면 며칠 안에 받을 수 있어요?"];
+let sid = null, customers = [], busy = false, answerNo = 0;
+
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+const pages = s => s.page_end && s.page_end !== s.page_start ? `${s.page_start}~${s.page_end}쪽` : `${s.page_start}쪽`;
+
+// 답변의 **결론**/**근거**/**확인할 점** 템플릿을 문단으로 나누고, 나머지 텍스트는 모두 이스케이프한다
+function md(s) {
+  const inline = t => esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/\[(S\d+)\]/g, '<button type="button" class="cite" data-id="$1">$1</button>');
+  let html = "", list = [];
+  const flush = () => { if (list.length) html += `<ul>${list.join("")}</ul>`; list = []; };
+  // 모델이 템플릿을 한 줄로 이어 쓰는 경우가 있어 근거·확인할 점 앞에서 줄을 나눈다
+  for (const raw of s.replace(/\s*(\*\*(?:근거|확인할 점)\*\*)/g, "\n$1").split("\n")) {
+    const line = raw.trim();
+    if (!line) { flush(); continue; }
+    if (/^[-•]\s+/.test(line)) { list.push(`<li>${inline(line.replace(/^[-•]\s+/, ""))}</li>`); continue; }
+    flush();
+    const head = line.match(/^\*\*(결론|근거|확인할 점)\*\*\s*:?\s*(.*)$/);
+    if (head && head[1] === "결론") html += `<p class="lead">${inline(head[2])}</p>`;
+    else if (head) html += `<p class="h">${head[1] === "근거" ? "약관 근거" : "확인이 필요한 점"}</p>` + (head[2] ? `<p>${inline(head[2])}</p>` : "");
+    else html += `<p>${inline(line)}</p>`;
+  }
+  flush();
+  return html;
+}
+
+// 본문에서 각 용어가 처음 나오는 곳(태그 밖 글자)에 점선 밑줄 버튼을 씌워 아래 용어 풀이와 잇는다
+function markTerms(html, glossary, key) {
+  glossary.forEach((g, i) => {
+    const t = esc(g.term);
+    if (t.length < 2) return;
+    let done = false;
+    html = html.split(/(<[^>]+>)/).map(p => {
+      if (done || p.startsWith("<")) return p;
+      const k = p.indexOf(t);
+      if (k < 0) return p;
+      done = true;
+      return p.slice(0, k) + `<button type="button" class="term" data-g="${key}-${i}">${t}</button>` + p.slice(k + t.length);
+    }).join("");
+  });
+  return html;
+}
+
+function welcome() {
+  $("#log").innerHTML = `<div class="welcome"><h2>무엇이 궁금하신가요?</h2>
+    <p>치아보험 약관을 찾아 근거 조항과 함께 안내해 드립니다. 상황에 따라 답이 달라지면 몇 가지를 여쭤본 뒤 다시 안내해 드립니다.</p>
+    <div class="examples">${EXAMPLES.map(q => `<button type="button">${esc(q)}</button>`).join("")}</div></div>`;
+  $("#log").querySelectorAll(".examples button").forEach(b => b.onclick = () => { $("#q").value = b.textContent; $("#f").requestSubmit(); });
+  $("#policy").innerHTML = `<h2>답변 근거 약관</h2><p class="empty">답변에 쓴 약관 조항이 원문 그대로 여기에 펼쳐집니다. 답변이 인용한 구절에는 형광펜이 칠해집니다.</p>`;
+}
+
+function showCustomer() {
+  const c = customers.find(x => x.id === $("#customer").value);
+  const bar = $("#custbar");
+  bar.hidden = !c;
+  if (!c) return;
+  const riders = c.riders.length ? c.riders.map(r => `<span class="rider">${esc(r.replace(/\(.*\)$/, ""))}</span>`).join("") : "가입 특약 없음";
+  bar.innerHTML = `<span class="name">${esc(c.name)}</span>
+    <span class="pair"><dt>계약일</dt><dd>${esc(c.contract_date)}</dd></span>
+    <span class="pair"><dt>보장개시일</dt><dd>${esc(c.coverage_start)}</dd></span>
+    <span class="pair"><dt>납입</dt><dd class="${c.premium_status === "정상납입" ? "" : "late"}">${esc(c.premium_status)}</dd></span>
+    <span>${riders}</span><span class="fictional">테스트용 가상 고객</span>`;
+}
+
+async function newSession() {
+  sid = (await (await fetch("/api/session", {method: "POST"})).json()).session_id;
+  showCustomer();
+  welcome();
+}
+
+function showPolicy(rec, focus) {
+  const quotes = {};
+  rec.result.citations.forEach(c => (quotes[c.source_id] ||= []).push(c.quote));
+  const srcs = [...rec.sources].sort((a, b) => b.cited - a.cited);
+  const used = srcs.filter(s => s.cited).length;
+  $("#policy").innerHTML = `<h2>답변 근거 약관</h2><p class="sub">${srcs.length ? `찾은 조항 ${srcs.length}개 중 답변에 쓴 조항 ${used}개` : "이번 답변은 약관 조항을 쓰지 않았습니다."}</p>` +
+    srcs.map(s => {
+      let body = esc(s.text);
+      (quotes[s.id] || []).forEach(q => { const e = esc((q || "").trim()); if (e.length > 4 && body.includes(e)) body = body.replace(e, `<mark>${e}</mark>`); });
+      return `<article class="sheet ${s.cited ? "" : "dim"}" id="src-${s.id}">${s.cited ? '<span class="used">답변에 사용</span>' : ""}
+        <header><span class="sid">${s.id}</span><span class="where">${esc(s.section)}${s.clause ? " " + esc(s.clause) : ""}</span><span class="page">${pages(s)}</span></header>
+        <div class="text">${body}</div></article>`;
+    }).join("");
+  const el = focus && document.getElementById("src-" + focus);
+  if (el) { el.scrollIntoView({behavior: "smooth", block: "start"}); el.classList.add("flash"); setTimeout(() => el.classList.remove("flash"), 1400); }
+}
+
+function addAnswer(rec) {
+  const r = rec.result;
+  const searches = rec.tool_calls.filter(c => c.name === "search_policy").length;
+  const checks = r.condition_checks.length ? `<table class="checks">${
+    r.condition_checks.map(c => `<tr><td class="pill ${CHECK[c.status] || ""}">${esc(c.status)}</td><td>${esc(c.condition)}${c.quote ? `<div class="quote">“${esc(c.quote)}”</div>` : ""}</td><td>${esc(c.source_id)}</td></tr>`).join("")}</table>` : "";
+  const gl = r.glossary || [];
+  const key = ++answerNo;
+  const gloss = gl.length ? `<div class="gloss"><p class="h">이 답변에 나온 용어</p><dl>${gl.map((g, i) =>
+    `<div id="g-${key}-${i}"><dt>${esc(g.term)}</dt><dd>${esc(g.meaning)}${g.source_id ? ` <button type="button" class="cite" data-id="${esc(g.source_id)}">${esc(g.source_id)}</button>` : ""}</dd></div>`).join("")}</dl></div>` : "";
+  const div = document.createElement("div");
+  div.className = "bot";
+  div.innerHTML = `<div class="avatar" aria-hidden="true">상담</div><div class="bubble">
+    <div class="who">상담 챗봇</div>
+    <div class="body">${markTerms(md(r.answer), gl, key)}</div>
+    ${r.follow_up_question ? `<p class="ask"><small>정확한 안내를 위해 여쭤볼게요</small>${markTerms(esc(r.follow_up_question), gl, key)}</p>` : ""}
+    ${gloss}
+    <details class="basis"><summary>답변 근거 정보</summary>
+      <div class="facts"><span>${STATUS[r.answer_status]}</span><span>근거 충분도 ${r.evidence_score}/2</span><span>약관 검색 ${searches}회</span><span>${rec.sec}초</span><span>검색어: ${esc(rec.analysis.standalone_query || "-")}</span></div>
+      ${checks}
+    </details></div>`;
+  div.addEventListener("click", e => {
+    if (e.target.closest("summary")) return;
+    const term = e.target.closest(".term");
+    const item = term && document.getElementById("g-" + term.dataset.g);
+    if (item) { item.scrollIntoView({behavior: "smooth", block: "nearest"}); item.classList.add("flash"); setTimeout(() => item.classList.remove("flash"), 1400); return; }
+    showPolicy(rec, e.target.closest(".cite")?.dataset.id);
+  });
+  $("#log").appendChild(div);
+  showPolicy(rec);
+  return div;
+}
+
+$("#f").onsubmit = async e => {
+  e.preventDefault();
+  const question = $("#q").value.trim();
+  if (!question || busy) return;
+  $("#q").value = "";
+  busy = true;
+  $("#send").disabled = true;
+  $("#log").querySelector(".welcome")?.remove();
+  $("#log").insertAdjacentHTML("beforeend", `<div class="me"><span>${esc(question)}</span></div>`);
+  const wait = document.createElement("p");
+  wait.className = "waiting";
+  const t0 = Date.now();
+  const tick = () => wait.innerHTML = `<i></i>약관을 찾아보고 있습니다 ${Math.floor((Date.now() - t0) / 1000)}초 (보통 10~15초)`;
+  tick();
+  const timer = setInterval(tick, 1000);
+  $("#log").appendChild(wait);
+  wait.scrollIntoView({block: "nearest"});
+  try {
+    const res = await fetch("/api/chat", {method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({session_id: sid, question, customer_id: $("#customer").value})});
+    if (!res.ok) throw new Error((await res.json()).detail || `서버 응답 ${res.status}`);
+    const rec = await res.json();
+    wait.remove();
+    addAnswer(rec).scrollIntoView({block: "start"});
+  } catch (err) {
+    wait.className = "error";
+    wait.textContent = `답변을 받지 못했습니다: ${err.message}. 같은 내용을 다시 보내 주세요.`;
+  }
+  clearInterval(timer);
+  busy = false;
+  $("#send").disabled = false;
+  $("#q").focus();
+};
+$("#q").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); $("#f").requestSubmit(); } });
+$("#reset").onclick = newSession;
+$("#customer").onchange = newSession;
+
+(async () => {
+  customers = await (await fetch("/api/customers")).json();
+  customers.forEach(c => $("#customer").insertAdjacentHTML("beforeend", `<option value="${esc(c.id)}">${esc(c.name)}</option>`));
+  await newSession();
+})();
+</script>
+</body>
+</html>

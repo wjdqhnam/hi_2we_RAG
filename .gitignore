@@ -1,0 +1,30 @@
+# 비밀 값: API 키는 .env에만 두고 올리지 않는다
+.env
+**/.env
+!.env.example
+
+# 가상환경·캐시
+.venv/
+__pycache__/
+*.pyc
+
+# 대회 원본 데이터와 그로부터 만든 파생 파일 (대회 사이트에서 직접 받는다)
+contest/policy.pdf
+contest/submission_template.json
+contest/sample_submission.json
+contest/pages.json
+contest/chunks*.json
+contest/eval*.json
+contest/submission*.json
+contest/submit_check.html
+contest/fails.txt
+contest/diag_*.txt
+contest/cache/
+contest/chroma_db/
+
+# 챗봇 실행 중 생기는 대화 로그와 약관 원문이 인용된 턴별 평가 결과
+chatbot/logs/
+chatbot/logs_server.txt
+chatbot/eval/results_*.jsonl
+chatbot/eval/report_*.json
+chatbot/*.log

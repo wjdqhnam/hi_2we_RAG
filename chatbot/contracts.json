@@ -1,0 +1,11 @@
+{
+ "_note": "테스트용 가상 계약 데이터 (실제 고객 아님)",
+ "C001": {"name": "김OO(피보험자 8세)", "product": "ThePride신한우리아이 치아보험PlusⅢ(무배당, 갱신형)",
+          "riders": ["크라운치료보장특약A10(무배당, 갱신형)", "보철치료보장특약A10(무배당, 갱신형)"],
+          "contract_date": "2025-03-10", "coverage_start": "2025-06-08", "premium_status": "정상납입"},
+ "C002": {"name": "이OO(피보험자 12세)", "product": "ThePride신한우리아이 치아보험PlusⅢ(무배당, 갱신형)",
+          "riders": ["특정임플란트치조골이식술치료보장특약A10(무배당, 갱신형)", "특정신체부위·질병보장제한부 인수특약"],
+          "contract_date": "2026-09-01", "coverage_start": "2026-11-30", "premium_status": "2회 연체"},
+ "C003": {"name": "박OO(피보험자 15세)", "product": "ThePride신한우리아이 치아보험PlusⅢ(무배당, 갱신형)",
+          "riders": [], "contract_date": "2023-01-15", "coverage_start": "2023-04-15", "premium_status": "정상납입"}
+}
